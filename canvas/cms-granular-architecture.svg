@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1930" viewBox="0 0 2400 1930" xml:space="preserve">
+<defs>
+<style>
+text{font-family:'Segoe UI',Arial,sans-serif;fill:#1e293b}
+.title{font-size:34px;font-weight:700;fill:#0f172a}
+.sub{font-size:16px;fill:#475569}
+.ph{font-size:22px;font-weight:700;fill:#fff}
+.phs{font-size:14px;fill:#f1f5f9}
+.bt{font-size:16px;font-weight:700;fill:#0f172a}
+.tx{font-size:14px}
+.txb{font-size:14px;font-weight:700}
+.mo{font-family:Consolas,'Courier New',monospace;font-size:13px;fill:#1e293b}
+.mob{font-family:Consolas,'Courier New',monospace;font-size:13.5px;font-weight:700;fill:#0f172a}
+.mu{font-size:12.5px;font-style:italic;fill:#64748b}
+.lg{font-size:14px;fill:#334155}
+.GET{fill:#15803d;font-weight:700}
+.POST{fill:#1d4ed8;font-weight:700}
+.PUT{fill:#b45309;font-weight:700}
+.DELETE{fill:#b91c1c;font-weight:700}
+.box{fill:#fff;stroke-width:1.5}
+.cb{stroke:#93c5fd}
+.sb{stroke:#86efac}
+.ab{stroke:#fdba74}
+.fb{stroke:#cbd5e1}
+</style>
+<marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="aOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="aGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+<marker id="aPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+<marker id="aAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+</defs>
+
+<rect width="2400" height="1930" fill="#f8fafc"/>
+
+<!-- Title + legend -->
+<text x="40" y="58" class="title">Granules CMS &#8212; Granular Architecture</text>
+<text x="40" y="88" class="sub">granules-cms monorepo &#183; client/ (React 19 + Vite admin SPA) &#183; server/ (Node 20 + Express API) &#183; AWS S3 + CloudFront &#183; drawn from source</text>
+
+<line x1="1480" y1="44" x2="1530" y2="44" stroke="#2563eb" stroke-width="3" marker-end="url(#aBlue)"/>
+<text x="1542" y="49" class="lg">authenticated API call (Bearer JWT)</text>
+<line x1="1900" y1="44" x2="1950" y2="44" stroke="#ea580c" stroke-width="3" marker-end="url(#aOrange)"/>
+<text x="1962" y="49" class="lg">AWS SDK v3 / CDN delivery</text>
+<line x1="1480" y1="76" x2="1530" y2="76" stroke="#64748b" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#aGray)"/>
+<text x="1542" y="81" class="lg">public read (no auth)</text>
+<line x1="1900" y1="76" x2="1950" y2="76" stroke="#7c3aed" stroke-width="3" stroke-dasharray="2 5" marker-end="url(#aPurple)"/>
+<text x="1962" y="81" class="lg">presigned URL, browser &#8594; S3 directly</text>
+
+<!-- Actors -->
+<rect x="40" y="110" width="560" height="90" rx="12" fill="#1e3a8a"/>
+<text x="64" y="146" style="font-size:20px;font-weight:700;fill:#fff">CMS Administrator</text>
+<text x="64" y="176" style="font-size:14px;fill:#dbeafe">browser &#8594; https://cms.granulesindia.com (single admin account)</text>
+
+<rect x="1800" y="110" width="560" height="90" rx="12" fill="#7c2d12"/>
+<text x="1824" y="146" style="font-size:20px;font-weight:700;fill:#fff">granules-india-website (public React/Vite)</text>
+<text x="1824" y="176" style="font-size:14px;fill:#ffedd5">src/lib/cmsClient.ts &#183; useCmsInvestorSections() &#183; visitors</text>
+
+<!-- ============ CLIENT ============ -->
+<rect x="40" y="250" width="560" height="1200" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="40" y="250" width="560" height="60" rx="14" fill="#2563eb"/>
+<rect x="40" y="280" width="560" height="30" fill="#2563eb"/>
+<text x="60" y="280" class="ph">&#9312; Admin SPA &#8212; client/</text>
+<text x="60" y="301" class="phs">React 19 &#183; react-router-dom &#183; Vite (dev :5173, proxy /api &#8594; :4000)</text>
+
+<rect x="60" y="325" width="520" height="64" rx="8" class="box cb"/>
+<text x="76" y="349" class="mob">main.jsx</text>
+<text x="76" y="374" class="tx">createRoot &#8594; StrictMode &#8594; BrowserRouter &#8594; AuthProvider &#8594; &lt;App/&gt;</text>
+
+<rect x="60" y="405" width="520" height="132" rx="8" class="box cb"/>
+<text x="76" y="429" class="mob">auth.jsx &#8212; AuthContext</text>
+<text x="76" y="453" class="tx">&#8226; AuthProvider exposes user, ready, login(), logout()</text>
+<text x="76" y="474" class="tx">&#8226; JWT kept in sessionStorage('token')</text>
+<text x="76" y="495" class="tx">&#8226; On boot: GET /api/auth/me restores the session</text>
+<text x="76" y="516" class="tx">&#8226; RequireAuth: no user &#8594; &lt;Navigate to="/login"&gt;</text>
+
+<rect x="60" y="553" width="520" height="190" rx="8" class="box cb"/>
+<text x="76" y="577" class="mob">App.jsx &#8212; routes</text>
+<text x="76" y="602" class="mo">/login</text><text x="250" y="602" class="tx">&#8594; Login  (public)</text>
+<text x="76" y="623" class="mo">/</text><text x="250" y="623" class="tx">&#8594; Dashboard</text>
+<text x="76" y="644" class="mo">/documents</text><text x="250" y="644" class="tx">&#8594; Library</text>
+<text x="76" y="665" class="mo">/pages</text><text x="250" y="665" class="tx">&#8594; Pages</text>
+<text x="76" y="686" class="mo">/pages/:slug</text><text x="250" y="686" class="tx">&#8594; PageEditor</text>
+<text x="76" y="707" class="mo">*</text><text x="250" y="707" class="tx">&#8594; redirect to /</text>
+<text x="76" y="730" class="mu">everything except /login is wrapped in RequireAuth + Shell</text>
+
+<rect x="60" y="759" width="520" height="70" rx="8" class="box cb"/>
+<text x="76" y="783" class="mob">shell.jsx &#8212; layout</text>
+<text x="76" y="808" class="tx">sidebar, category tree, sign-out &#183; <tspan class="GET">GET</tspan> /api/navigation</text>
+
+<rect x="60" y="845" width="520" height="360" rx="8" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.5"/>
+<text x="76" y="869" class="mob">pages/</text>
+
+<rect x="72" y="880" width="248" height="110" rx="6" class="box cb"/>
+<text x="84" y="902" class="txb">Login.jsx</text>
+<text x="84" y="925" class="tx">sign-in form</text>
+<text x="84" y="946" class="mo"><tspan class="POST">POST</tspan> /api/auth/login</text>
+
+<rect x="332" y="880" width="236" height="110" rx="6" class="box cb"/>
+<text x="344" y="902" class="txb">Dashboard.jsx</text>
+<text x="344" y="925" class="tx">totals, drafts, recent 8</text>
+<text x="344" y="946" class="mo"><tspan class="GET">GET</tspan>  /api/dashboard</text>
+<text x="344" y="966" class="mo"><tspan class="POST">POST</tspan> /api/sync</text>
+
+<rect x="72" y="1000" width="248" height="195" rx="6" class="box cb"/>
+<text x="84" y="1022" class="txb">Library.jsx</text>
+<text x="84" y="1044" class="tx">browse &#183; upload &#183; edit &#183; preview</text>
+<text x="84" y="1066" class="mo"><tspan class="GET">GET</tspan>  /api/content?&#8230;</text>
+<text x="84" y="1085" class="mo"><tspan class="POST">POST</tspan> /api/content</text>
+<text x="84" y="1104" class="mo"><tspan class="PUT">PUT</tspan>/<tspan class="DELETE">DEL</tspan> /api/content/:id</text>
+<text x="84" y="1123" class="mo"><tspan class="GET">GET</tspan>  /api/content/:id/url</text>
+<text x="84" y="1142" class="mo"><tspan class="POST">POST</tspan> /api/navigation</text>
+<text x="84" y="1161" class="mo"><tspan class="POST">POST</tspan> /api/sync</text>
+<text x="84" y="1182" class="mu">uploads sent as multipart FormData</text>
+
+<rect x="332" y="1000" width="236" height="195" rx="6" class="box cb"/>
+<text x="344" y="1022" class="txb">Pages.jsx</text>
+<text x="344" y="1044" class="tx">Pages list + PageEditor</text>
+<text x="344" y="1066" class="mo"><tspan class="GET">GET</tspan> /api/pages</text>
+<text x="344" y="1085" class="mo"><tspan class="GET">GET</tspan> /api/pages/:slug</text>
+<text x="344" y="1104" class="mo"><tspan class="PUT">PUT</tspan> /api/pages/:slug</text>
+<text x="344" y="1123" class="mo"><tspan class="DELETE">DEL</tspan> /api/pages/:slug</text>
+<text x="344" y="1182" class="mu">draft / published content pages</text>
+
+<rect x="60" y="1221" width="520" height="120" rx="8" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<text x="76" y="1245" class="mob">api.js &#8212; fetch wrapper (single HTTP gateway)</text>
+<text x="76" y="1270" class="tx">&#8226; adds Authorization: Bearer &lt;token&gt; from sessionStorage</text>
+<text x="76" y="1291" class="tx">&#8226; JSON body, or multipart FormData passed through</text>
+<text x="76" y="1312" class="tx">&#8226; 401 &#8594; clear token &#8594; redirect /login &#183; throws ApiError(msg, status)</text>
+
+<rect x="60" y="1357" width="520" height="78" rx="8" class="box cb"/>
+<text x="76" y="1381" class="mob">ui.jsx &#183; format.js &#183; styles.css</text>
+<text x="76" y="1406" class="tx">shared UI components, size/date formatting, global styles</text>
+<text x="76" y="1425" class="mu">production build &#8594; client/dist, served by Express</text>
+
+<!-- ============ SERVER ============ -->
+<rect x="660" y="250" width="1080" height="1200" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<rect x="660" y="250" width="1080" height="60" rx="14" fill="#16a34a"/>
+<rect x="660" y="280" width="1080" height="30" fill="#16a34a"/>
+<text x="680" y="280" class="ph">&#9313; API server &#8212; server/src/</text>
+<text x="680" y="301" class="phs">Node 20 &#183; Express &#183; ES modules &#183; listens on PORT (default 4000) &#183; serves SPA + /api from one process</text>
+
+<!-- index.js -->
+<rect x="680" y="325" width="1040" height="145" rx="8" class="box sb"/>
+<text x="696" y="350" class="mob">index.js &#8212; middleware pipeline &amp; boot</text>
+<rect x="695" y="365" width="186" height="52" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+<text x="788" y="387" class="mob" text-anchor="middle">cors()</text>
+<text x="788" y="407" class="mu" text-anchor="middle">all origins</text>
+<rect x="897" y="365" width="186" height="52" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+<text x="990" y="387" class="mob" text-anchor="middle">express.json()</text>
+<text x="990" y="407" class="mu" text-anchor="middle">body limit 1 MB</text>
+<rect x="1099" y="365" width="186" height="52" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+<text x="1192" y="387" class="mob" text-anchor="middle">/api &#8594; router</text>
+<text x="1192" y="407" class="mu" text-anchor="middle">routes.js</text>
+<rect x="1301" y="365" width="186" height="52" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+<text x="1394" y="387" class="mob" text-anchor="middle">static client/dist</text>
+<text x="1394" y="407" class="mu" text-anchor="middle">+ SPA index.html fallback</text>
+<rect x="1503" y="365" width="186" height="52" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+<text x="1596" y="387" class="mob" text-anchor="middle">error handler</text>
+<text x="1596" y="407" class="mu" text-anchor="middle">5xx &#8594; generic message</text>
+<line x1="881" y1="391" x2="895" y2="391" stroke="#16a34a" stroke-width="2" marker-end="url(#aGreen)"/>
+<line x1="1083" y1="391" x2="1097" y2="391" stroke="#16a34a" stroke-width="2" marker-end="url(#aGreen)"/>
+<line x1="1285" y1="391" x2="1299" y2="391" stroke="#16a34a" stroke-width="2" marker-end="url(#aGreen)"/>
+<line x1="1487" y1="391" x2="1501" y2="391" stroke="#16a34a" stroke-width="2" marker-end="url(#aGreen)"/>
+<text x="696" y="452" class="tx"><tspan class="txb">Boot:</tspan> init() &#8594; locked(reindex) loads cms/*.json + lists bucket &#8594; ready = true &#8594; app.listen(PORT).  If indexing S3 fails &#8594; process.exit(1).</text>
+
+<!-- routes.js -->
+<rect x="680" y="485" width="1040" height="425" rx="8" class="box sb"/>
+<text x="696" y="510" class="mob">routes.js &#8212; /api router</text>
+
+<rect x="695" y="525" width="330" height="225" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4"/>
+<text x="710" y="549" class="txb">Public &#8212; no auth</text>
+<text x="710" y="575" class="mo"><tspan class="GET">GET</tspan></text><text x="765" y="575" class="mo">/health  &#8594; {ok, ready}</text>
+<text x="710" y="596" class="mo"><tspan class="POST">POST</tspan></text><text x="765" y="596" class="mo">/auth/login</text>
+<text x="710" y="617" class="mo"><tspan class="GET">GET</tspan></text><text x="765" y="617" class="mo">/public/documents</text>
+<text x="710" y="638" class="mo"><tspan class="GET">GET</tspan></text><text x="765" y="638" class="mo">/public/index</text>
+<text x="710" y="659" class="mo"><tspan class="GET">GET</tspan></text><text x="765" y="659" class="mo">/public/navigation</text>
+<text x="710" y="680" class="mo"><tspan class="GET">GET</tspan></text><text x="765" y="680" class="mo">/public/pages/:slug</text>
+<text x="710" y="712" class="mu">public/* returns published records/pages only</text>
+<text x="710" y="732" class="mu">public/* gated by ready() &#8594; 503 while indexing</text>
+
+<rect x="1040" y="525" width="170" height="225" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="1125" y="556" class="mob" text-anchor="middle">router.use(</text>
+<text x="1125" y="576" class="mob" text-anchor="middle">requireAuth,</text>
+<text x="1125" y="596" class="mob" text-anchor="middle">ready)</text>
+<text x="1125" y="632" class="tx" text-anchor="middle">missing / bad JWT</text>
+<text x="1125" y="652" class="txb" text-anchor="middle">&#8594; 401</text>
+<text x="1125" y="686" class="tx" text-anchor="middle">index still loading</text>
+<text x="1125" y="706" class="txb" text-anchor="middle">&#8594; 503</text>
+<line x1="1210" y1="640" x2="1223" y2="640" stroke="#d97706" stroke-width="2" marker-end="url(#aAmber)"/>
+
+<rect x="1225" y="525" width="480" height="370" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1240" y="549" class="txb">Protected &#8212; JWT + ready</text>
+<text x="1240" y="575" class="mo"><tspan class="GET">GET</tspan></text><text x="1300" y="575" class="mo">/auth/me</text><text x="1460" y="575" class="mu">requireAuth only</text>
+<text x="1240" y="596" class="mo"><tspan class="GET">GET</tspan></text><text x="1300" y="596" class="mo">/dashboard</text><text x="1460" y="596" class="mu">counts + recent 8</text>
+<text x="1240" y="617" class="mo"><tspan class="GET">GET</tspan></text><text x="1300" y="617" class="mo">/navigation</text><text x="1460" y="617" class="mu">category tree</text>
+<text x="1240" y="638" class="mo"><tspan class="POST">POST</tspan></text><text x="1300" y="638" class="mo">/navigation</text><text x="1460" y="638" class="mu">add category</text>
+<text x="1240" y="659" class="mo"><tspan class="POST">POST</tspan></text><text x="1300" y="659" class="mo">/sync</text><text x="1460" y="659" class="mu">re-index bucket</text>
+<text x="1240" y="680" class="mo"><tspan class="GET">GET</tspan></text><text x="1300" y="680" class="mo">/content</text><text x="1460" y="680" class="mu">filter &#183; paginate &#183; facets</text>
+<text x="1240" y="701" class="mo"><tspan class="POST">POST</tspan></text><text x="1300" y="701" class="mo">/content</text><text x="1460" y="701" class="mu">multipart upload</text>
+<text x="1240" y="722" class="mo"><tspan class="GET">GET</tspan></text><text x="1300" y="722" class="mo">/content/:id</text><text x="1460" y="722" class="mu">single record</text>
+<text x="1240" y="743" class="mo"><tspan class="GET">GET</tspan></text><text x="1300" y="743" class="mo">/content/:id/url</text><text x="1460" y="743" class="mu">presigned link</text>
+<text x="1240" y="764" class="mo"><tspan class="PUT">PUT</tspan></text><text x="1300" y="764" class="mo">/content/:id</text><text x="1460" y="764" class="mu">edit &#183; move &#183; replace file</text>
+<text x="1240" y="785" class="mo"><tspan class="DELETE">DELETE</tspan></text><text x="1300" y="785" class="mo">/content/:id</text><text x="1460" y="785" class="mu">delete object + record</text>
+<text x="1240" y="806" class="mo"><tspan class="GET">GET</tspan></text><text x="1300" y="806" class="mo">/pages</text><text x="1460" y="806" class="mu">list</text>
+<text x="1240" y="827" class="mo"><tspan class="GET">GET</tspan></text><text x="1300" y="827" class="mo">/pages/:slug</text><text x="1460" y="827" class="mu">read</text>
+<text x="1240" y="848" class="mo"><tspan class="PUT">PUT</tspan></text><text x="1300" y="848" class="mo">/pages/:slug</text><text x="1460" y="848" class="mu">upsert</text>
+<text x="1240" y="869" class="mo"><tspan class="DELETE">DELETE</tspan></text><text x="1300" y="869" class="mo">/pages/:slug</text><text x="1460" y="869" class="mu">remove</text>
+
+<rect x="695" y="765" width="515" height="130" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="710" y="790" class="txb">multer &#183; withFile() &#183; wrap()</text>
+<text x="710" y="814" class="tx">&#8226; memoryStorage, single('file'), fileSize &#8804; 50 MB &#8594; else 400</text>
+<text x="710" y="835" class="tx">&#8226; used only by POST /content and PUT /content/:id</text>
+<text x="710" y="856" class="tx">&#8226; wrap(): async handler rejections &#8594; next(err) &#8594; error handler</text>
+<text x="710" y="877" class="tx">&#8226; errors.js httpError(status, msg) drives 4xx responses</text>
+
+<!-- auth.js -->
+<rect x="680" y="925" width="330" height="175" rx="8" class="box sb"/>
+<text x="696" y="951" class="mob">auth.js</text>
+<text x="696" y="976" class="tx">login(email, password, ip):</text>
+<text x="696" y="996" class="tx">&#8226; 8 failures / 10 min per IP &#8594; 429</text>
+<text x="696" y="1016" class="tx">&#8226; sha256 + timingSafeEqual vs env creds</text>
+<text x="696" y="1036" class="tx">&#8226; jwt.sign({email, name}, 12h)</text>
+<text x="696" y="1060" class="tx">requireAuth: Bearer &#8594; jwt.verify</text>
+<text x="696" y="1080" class="tx">&#8594; req.user, else 401</text>
+
+<!-- files.js -->
+<rect x="680" y="1115" width="330" height="185" rx="8" class="box sb"/>
+<text x="696" y="1141" class="mob">files.js &#8212; file rules</text>
+<text x="696" y="1166" class="tx">&#8226; allow-list: pdf, doc(x), xls(x), ppt(x),</text>
+<text x="696" y="1186" class="tx">   png, jpg, webp, gif, mp3, wav, mp4, zip</text>
+<text x="696" y="1206" class="tx">&#8226; validateFile: non-empty, &#8804; 50 MB, %PDF</text>
+<text x="696" y="1226" class="tx">&#8226; safeFilename &#183; slugify &#183; humanize</text>
+<text x="696" y="1246" class="tx">&#8226; isPeriod: 2026 | FY25-26 | undated</text>
+<text x="696" y="1266" class="tx">&#8226; kind: pdf/image/audio/video/archive</text>
+<text x="696" y="1286" class="tx">&#8226; typeFromName &#8594; Content-Type</text>
+
+<!-- config/errors -->
+<rect x="680" y="1312" width="330" height="123" rx="8" class="box sb"/>
+<text x="696" y="1338" class="mob">config.js &#183; errors.js</text>
+<text x="696" y="1362" class="mo">PORT &#183; S3_BUCKET &#183; AWS_REGION</text>
+<text x="696" y="1382" class="mo">ADMIN_EMAIL &#183; ADMIN_PASSWORD*</text>
+<text x="696" y="1402" class="mo">JWT_SECRET*</text>
+<text x="696" y="1424" class="mu">* required &#183; loaded from server/.env via dotenv</text>
+
+<!-- store.js -->
+<rect x="1025" y="925" width="695" height="290" rx="8" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+<text x="1041" y="951" class="mob">store.js &#8212; in-memory index + serialized writes (core)</text>
+<text x="1041" y="978" class="txb">State</text>
+<text x="1041" y="1000" class="tx">records: Map&lt;id, Record&gt;</text>
+<text x="1041" y="1019" class="tx">categories[] &#183; pages[] &#183; hydrated &#183; ready</text>
+<text x="1041" y="1038" class="tx">locked(work): promise-chain mutex</text>
+<text x="1041" y="1057" class="tx">  &#8594; every write runs one at a time</text>
+<text x="1041" y="1084" class="txb">reindex() / reconcile()</text>
+<text x="1041" y="1106" class="tx">ListObjectsV2 &#8644; cms/index.json</text>
+<text x="1041" y="1125" class="tx">new key &#8594; id = sha256(key)[0..16]</text>
+<text x="1041" y="1144" class="tx">cms/drafts/* &#8594; draft, rest &#8594; published</text>
+<text x="1041" y="1163" class="tx">year parsed from path (2026 / FY25-26)</text>
+<text x="1041" y="1182" class="tx">writes index.json only if it changed</text>
+<line x1="1365" y1="968" x2="1365" y2="1200" stroke="#bbf7d0" stroke-width="1.5"/>
+<text x="1380" y="978" class="txb">Writes (inside locked)</text>
+<text x="1380" y="1000" class="tx">create / updateContent:</text>
+<text x="1380" y="1019" class="tx">  validate &#8594; build key &#8594; commitFile</text>
+<text x="1380" y="1038" class="tx">  draft &#8594; cms/drafts/{id}/{file}</text>
+<text x="1380" y="1057" class="tx">  live &#8594; {prefix}{year}/{file}</text>
+<text x="1380" y="1076" class="tx">  409 if key taken &#183; persist index</text>
+<text x="1380" y="1095" class="tx">removeContent &#8594; deleteKey &#8594; persist</text>
+<text x="1380" y="1114" class="tx">addCategory &#8594; cms/navigation.json</text>
+<text x="1380" y="1133" class="tx">save/removePage &#8594; cms/pages.json</text>
+<text x="1380" y="1160" class="txb">Reads</text>
+<text x="1380" y="1181" class="tx">listContent: filter &#183; sort &#183; page &#8804; 100</text>
+<text x="1380" y="1200" class="tx">dashboard() &#183; getPage() &#183; contentUrl()</text>
+
+<!-- catalog.js -->
+<rect x="1025" y="1228" width="340" height="207" rx="8" class="box sb"/>
+<text x="1041" y="1253" class="mob">catalog.js &#8212; navigation tree</text>
+<text x="1041" y="1278" class="tx">SEED: Investors &#183; Media, News &amp; Press</text>
+<text x="1041" y="1298" class="tx">  &#183; Sustainability &amp; EHS &#183; Website</text>
+<text x="1041" y="1318" class="tx">buildNavigation(records, categories):</text>
+<text x="1041" y="1338" class="tx">  1. clone SEED tree</text>
+<text x="1041" y="1358" class="tx">  2. merge custom categories</text>
+<text x="1041" y="1378" class="tx">  3. ensureDirectory for S3 folders</text>
+<text x="1041" y="1398" class="tx">  4. sort, annotate document counts</text>
+<text x="1041" y="1420" class="mu">findByPrefix() guards duplicates</text>
+
+<!-- s3.js -->
+<rect x="1380" y="1228" width="340" height="207" rx="8" fill="#fff" stroke="#ea580c" stroke-width="2"/>
+<text x="1396" y="1253" class="mob">s3.js &#8212; AWS SDK v3 S3Client</text>
+<text x="1396" y="1278" class="tx">listAllObjects: ListObjectsV2 (paged)</text>
+<text x="1396" y="1298" class="tx">getJson / putJson (no-store)</text>
+<text x="1396" y="1318" class="tx">putBuffer: Cache-Control</text>
+<text x="1396" y="1338" class="tx">  public 300 s | private, max-age 0</text>
+<text x="1396" y="1358" class="tx">moveObject: Copy + Delete (rollback)</text>
+<text x="1396" y="1378" class="tx">deleteKey: DeleteObject</text>
+<text x="1396" y="1398" class="tx">signedUrl: presigned GET, 600 s</text>
+<text x="1396" y="1420" class="mu">Content-Disposition inline | attachment</text>
+
+<!-- ============ AWS ============ -->
+<rect x="1800" y="250" width="560" height="1200" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<rect x="1800" y="250" width="560" height="60" rx="14" fill="#ea580c"/>
+<rect x="1800" y="280" width="560" height="30" fill="#ea580c"/>
+<text x="1820" y="280" class="ph">&#9314; AWS &#8212; ap-south-1</text>
+<text x="1820" y="301" class="phs">S3 is the only datastore: files and CMS metadata live together</text>
+
+<rect x="1820" y="325" width="520" height="600" rx="8" fill="#fff" stroke="#ea580c" stroke-width="2"/>
+<text x="1836" y="352" class="bt">S3 &#183; granules-india-website-data</text>
+<text x="1836" y="374" class="mu">no database &#8212; the bucket is the source of truth</text>
+<text x="1840" y="405" class="mob">cms/</text><text x="2120" y="405" class="mu">system folder</text>
+<text x="1840" y="425" class="mo">&#9500;&#9472; index.json</text><text x="2120" y="425" class="mu">document registry</text>
+<text x="1840" y="445" class="mo">&#9500;&#9472; navigation.json</text><text x="2120" y="445" class="mu">custom categories</text>
+<text x="1840" y="465" class="mo">&#9500;&#9472; pages.json</text><text x="2120" y="465" class="mu">content pages</text>
+<text x="1840" y="485" class="mo">&#9492;&#9472; drafts/{id}/{file}</text><text x="2120" y="485" class="mu">unpublished uploads</text>
+<text x="1840" y="512" class="mob">investors/</text><text x="2120" y="512" class="mu">seeded category tree</text>
+<text x="1840" y="532" class="mo">&#9500;&#9472; financial-reports/</text>
+<text x="1840" y="552" class="mo">&#9474;  &#9500;&#9472; annual-reports/FY25-26/&#8230;pdf</text>
+<text x="1840" y="572" class="mo">&#9474;  &#9500;&#9472; quarterly-results/2026/&#8230;</text>
+<text x="1840" y="592" class="mo">&#9474;  &#9492;&#9472; annual-accounts-subsidiaries-jvs/</text>
+<text x="1840" y="612" class="mo">&#9500;&#9472; investor-resources/&#8230;</text>
+<text x="1840" y="632" class="mo">&#9500;&#9472; notice-and-disclosures/&#8230;</text>
+<text x="1840" y="652" class="mo">&#9492;&#9472; other-information/&#8230;</text>
+<text x="1840" y="679" class="mob">media/</text><text x="2120" y="679" class="mu">news &#183; press-releases &#183; &#8230;</text>
+<text x="1840" y="699" class="mob">sustainability/</text><text x="2120" y="699" class="mu">policies &#183; reports &#183; &#8230;</text>
+<text x="1840" y="719" class="mob">csr/ &#183; policies/ &#183; products/</text><text x="2120" y="719" class="mu">website section</text>
+
+<rect x="1836" y="738" width="488" height="62" rx="6" fill="#ffedd5" stroke="#fdba74"/>
+<text x="1850" y="763" class="mob">key = {folderPrefix}{year}/{safeFilename}</text>
+<text x="1850" y="786" class="tx">year: 2026 | FY25-26 | undated | omitted</text>
+
+<rect x="1836" y="813" width="488" height="100" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+<text x="1850" y="836" class="txb">Record (cms/index.json &#8594; records[])</text>
+<text x="1850" y="858" class="mo">id &#183; key &#183; folderPrefix &#183; year &#183; title</text>
+<text x="1850" y="877" class="mo">description &#183; filename &#183; contentType &#183; kind</text>
+<text x="1850" y="896" class="mo">size &#183; publicationDate &#183; status &#183; *At</text>
+
+<rect x="1820" y="945" width="520" height="110" rx="8" class="box ab"/>
+<text x="1836" y="972" class="bt">Amazon CloudFront</text>
+<text x="1836" y="995" class="mo">assets.granulesindia.com</text>
+<text x="1836" y="1017" class="tx">edge cache for published files + cms/index.json</text>
+<text x="1836" y="1039" class="tx">honours Cache-Control set by the CMS (public 300 s)</text>
+
+<rect x="1820" y="1075" width="520" height="200" rx="8" class="box ab"/>
+<text x="1836" y="1102" class="bt">Compute &#183; AWS App Runner (or ECS / Fargate)</text>
+<text x="1836" y="1127" class="tx">Dockerfile, multi-stage on node:20-alpine</text>
+<text x="1836" y="1148" class="tx">&#8226; builder: npm ci &#8594; npm run build -w client (Vite)</text>
+<text x="1836" y="1169" class="tx">&#8226; runner: server prod deps + client/dist</text>
+<text x="1836" y="1190" class="mo">EXPOSE 4000 &#183; CMD node server/src/index.js</text>
+<text x="1836" y="1211" class="tx">&#8226; domain cms.granulesindia.com (managed TLS)</text>
+<text x="1836" y="1232" class="tx">&#8226; one container serves the SPA and /api</text>
+<text x="1836" y="1258" class="mu">hosts everything in panel &#9313; and the built panel &#9312;</text>
+
+<rect x="1820" y="1290" width="520" height="145" rx="8" class="box ab"/>
+<text x="1836" y="1317" class="bt">IAM role &#8594; GranulesCmsS3Policy</text>
+<text x="1836" y="1342" class="tx">read / write objects in granules-india-website-data</text>
+<text x="1836" y="1363" class="tx">attached as App Runner instance role, ECS task role</text>
+<text x="1836" y="1384" class="tx">or EC2 instance profile</text>
+<text x="1836" y="1408" class="tx">SDK uses temporary credentials &#8212; no static keys</text>
+
+<!-- ============ CONNECTORS ============ -->
+<line x1="320" y1="200" x2="320" y2="247" stroke="#2563eb" stroke-width="3" marker-end="url(#aBlue)"/>
+
+<path d="M580,1281 H630 V700 H677" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#aBlue)"/>
+<text transform="translate(622,1150) rotate(-90)" class="tx" style="font-weight:600;fill:#1d4ed8">fetch /api/* &#183; Authorization: Bearer JWT</text>
+
+<path d="M1720,1331 H1770 V620 H1817" fill="none" stroke="#ea580c" stroke-width="3" marker-end="url(#aOrange)"/>
+<text transform="translate(1762,1180) rotate(-90)" class="tx" style="font-weight:600;fill:#c2410c">AWS SDK v3 &#183; IAM role credentials</text>
+
+<line x1="2080" y1="925" x2="2080" y2="942" stroke="#ea580c" stroke-width="3" marker-end="url(#aOrange)"/>
+
+<path d="M2340,1000 H2382 V155 H2363" fill="none" stroke="#ea580c" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#aOrange)"/>
+
+<path d="M1800,178 H870 V247" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#aGray)"/>
+<text x="1080" y="170" class="tx" style="fill:#475569;font-weight:600">fallback: GET /api/public/*  (VITE_CMS_API_URL)</text>
+
+<path d="M600,130 H1785 V360 H1817" fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="2 6" marker-end="url(#aPurple)"/>
+<text x="900" y="123" class="tx" style="fill:#6d28d9;font-weight:600">preview / download: browser GETs presigned S3 URL (10 min)</text>
+
+<text x="2370" y="232" class="tx" style="fill:#c2410c;font-weight:600" text-anchor="end">primary: website reads CloudFront /cms/index.json</text>
+
+<!-- ============ FLOWS ============ -->
+<rect x="40" y="1480" width="2320" height="410" rx="14" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+<rect x="40" y="1480" width="2320" height="50" rx="14" fill="#334155"/>
+<rect x="40" y="1505" width="2320" height="25" fill="#334155"/>
+<text x="60" y="1513" class="ph">&#9315; Key request flows</text>
+
+<rect x="60" y="1545" width="560" height="330" rx="8" class="box fb"/>
+<text x="76" y="1573" class="bt" style="fill:#1d4ed8">A &#183; Sign-in &amp; session</text>
+<text x="76" y="1603" class="tx">1. Login.jsx &#8594; POST /api/auth/login</text>
+<text x="76" y="1628" class="tx">2. auth.login: rate-limit (8 fails / 10 min / IP)</text>
+<text x="76" y="1653" class="tx">3. sha256 + timingSafeEqual vs ADMIN_EMAIL / PASSWORD</text>
+<text x="76" y="1678" class="tx">4. jwt.sign(&#8230;, 12h) &#8594; token returned</text>
+<text x="76" y="1703" class="tx">5. token &#8594; sessionStorage, user &#8594; AuthContext</text>
+<text x="76" y="1728" class="tx">6. every api() call adds Authorization: Bearer</text>
+<text x="76" y="1753" class="tx">7. requireAuth verifies on each protected route</text>
+<text x="76" y="1778" class="tx">8. 401 &#8594; api.js clears token &#8594; /login</text>
+
+<rect x="640" y="1545" width="560" height="330" rx="8" class="box fb"/>
+<text x="656" y="1573" class="bt" style="fill:#15803d">B &#183; Upload / publish a document</text>
+<text x="656" y="1603" class="tx">1. Library form &#8594; FormData &#8594; POST /api/content</text>
+<text x="656" y="1628" class="tx">2. multer buffers file in memory (&#8804; 50 MB)</text>
+<text x="656" y="1653" class="tx">3. validateFile: extension allow-list, %PDF header</text>
+<text x="656" y="1678" class="tx">4. store.createContent runs inside locked()</text>
+<text x="656" y="1703" class="tx">5. key: draft &#8594; cms/drafts/{id}/&#8230; &#183; live &#8594; {prefix}{year}/&#8230;</text>
+<text x="656" y="1728" class="tx">6. 409 if that key already exists</text>
+<text x="656" y="1753" class="tx">7. s3.putBuffer with Cache-Control (public / private)</text>
+<text x="656" y="1778" class="tx">8. persistRecords &#8594; cms/index.json</text>
+<text x="656" y="1803" class="tx">9. website picks it up via CloudFront &#8212; no rebuild</text>
+<text x="656" y="1838" class="mu">PUT /content/:id: same path; status/folder/year change &#8594; CopyObject + Delete</text>
+
+<rect x="1220" y="1545" width="560" height="330" rx="8" class="box fb"/>
+<text x="1236" y="1573" class="bt" style="fill:#6d28d9">C &#183; Preview / download</text>
+<text x="1236" y="1603" class="tx">1. Library &#8594; GET /api/content/:id/url</text>
+<text x="1236" y="1628" class="tx">2. ?disposition=attachment for a download</text>
+<text x="1236" y="1653" class="tx">3. s3.signedUrl &#8594; presigned GetObject, 600 s</text>
+<text x="1236" y="1678" class="tx">4. browser loads the file directly from S3</text>
+<text x="1236" y="1703" class="tx">5. the API never streams file bytes back out</text>
+<text x="1236" y="1748" class="bt" style="fill:#475569">Sync / re-index</text>
+<text x="1236" y="1778" class="tx">POST /api/sync or server boot &#8594; reindex():</text>
+<text x="1236" y="1803" class="tx">files dropped straight into S3 get records,</text>
+<text x="1236" y="1828" class="tx">deleted objects drop out of index.json</text>
+
+<rect x="1800" y="1545" width="540" height="330" rx="8" class="box fb"/>
+<text x="1816" y="1573" class="bt" style="fill:#c2410c">D &#183; Public website consumption</text>
+<text x="1816" y="1603" class="tx">1. cmsClient.ts fetches CloudFront /cms/index.json</text>
+<text x="1816" y="1628" class="tx">2. useCmsInvestorSections() injects published</text>
+<text x="1816" y="1653" class="tx">    docs into Investor Relations tables + homepage</text>
+<text x="1816" y="1678" class="tx">3. file links resolve to CloudFront object URLs</text>
+<text x="1816" y="1703" class="tx">4. fallback: GET /api/public/documents | index |</text>
+<text x="1816" y="1728" class="tx">    navigation | pages/:slug on the CMS API</text>
+<text x="1816" y="1753" class="tx">5. drafts never reach the site: they live under</text>
+<text x="1816" y="1778" class="tx">    cms/drafts/ and are filtered from public/*</text>
+
+<text x="40" y="1916" class="mu">Sources: server/src/{index,routes,auth,store,catalog,files,s3,config,errors}.js &#183; client/src/{main,App,auth,api,shell}.jsx + pages/* &#183; Dockerfile &#183; AWS_DEPLOYMENT_AND_WEBSITE_SYNC_GUIDE.md</text>
+</svg>
