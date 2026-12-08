@@ -32,13 +32,12 @@ app.use((error, req, res, next) => {
 })
 
 init()
-  .then(() => {
-    app.listen(config.port, () => {
+  .catch((error) => {
+    console.warn(`[Warning] S3 initialization failed: ${error.message}`)
+    console.warn('Granules CMS API is running. Configure AWS credentials in server/.env to enable live S3 sync.')
+  })
+  .finally(() => {
+    app.listen(config.port, '0.0.0.0', () => {
       console.log(`Granules CMS API listening on http://localhost:${config.port}`)
     })
-  })
-  .catch((error) => {
-    console.error('Failed to index the content bucket.')
-    console.error(error)
-    process.exit(1)
   })

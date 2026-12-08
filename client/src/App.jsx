@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import Library from './pages/Library'
 import { PageEditor, Pages } from './pages/Pages'
+import Users from './pages/Users'
 import Shell from './shell'
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/documents" element={<Library />} />
           <Route path="/pages" element={<Pages />} />
           <Route path="/pages/:slug" element={<PageEditor />} />
+          <Route path="/users" element={<Users />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

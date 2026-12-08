@@ -113,14 +113,18 @@ export default function Shell() {
 
   const trail = location.pathname.startsWith('/pages')
     ? [{ name: 'Website' }, { name: location.pathname === '/pages' ? 'Pages' : 'Edit page' }]
-    : trailFor(tree, prefix)
+    : location.pathname === '/users'
+      ? [{ name: 'Administration' }, { name: 'Users & Access' }]
+      : trailFor(tree, prefix)
   const title = location.pathname === '/'
     ? 'Overview'
-    : location.pathname === '/pages'
-      ? 'Website pages'
-      : location.pathname.startsWith('/pages/')
-        ? 'Edit page'
-        : (trail.at(-1)?.name || 'All documents')
+    : location.pathname === '/users'
+      ? 'Users & Access'
+      : location.pathname === '/pages'
+        ? 'Website pages'
+        : location.pathname.startsWith('/pages/')
+          ? 'Edit page'
+          : (trail.at(-1)?.name || 'All documents')
 
   const crumbs = [{ name: 'Dashboard', to: '/' }]
   if (location.pathname.startsWith('/documents')) {
@@ -134,6 +138,8 @@ export default function Shell() {
   } else if (location.pathname.startsWith('/pages')) {
     crumbs.push({ name: 'Website pages', to: '/pages' })
     if (location.pathname !== '/pages') crumbs.push({ name: 'Edit page' })
+  } else if (location.pathname === '/users') {
+    crumbs.push({ name: 'Users & Access' })
   }
 
   return (
@@ -159,6 +165,11 @@ export default function Shell() {
               setOpenMap={setOpenMap}
               onNavigate={navigate}
             />
+          )}
+          {user?.role === 'admin' && (
+            <div className="nav-admin">
+              <NavLink to="/users" className="dash-link">Users &amp; Access</NavLink>
+            </div>
           )}
         </nav>
         <div className="side-foot">
@@ -200,10 +211,10 @@ export default function Shell() {
             />
           </form>
           <div className="profile">
-            <span className="avatar">A</span>
+            <span className="avatar">{(user?.name || 'A')[0].toUpperCase()}</span>
             <span className="who">
               <strong>{user?.name || 'Administrator'}</strong>
-              <small>{user?.email}</small>
+              <small>{user?.role === 'admin' ? 'Admin' : 'User'} · {user?.email}</small>
             </span>
             <button type="button" className="btn ghost" onClick={logout}>Sign out</button>
           </div>

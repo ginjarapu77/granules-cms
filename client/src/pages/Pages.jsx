@@ -9,7 +9,6 @@ const SUGGESTED = [
   ['company', 'Company'],
   ['products', 'Products'],
   ['facilities', 'Facilities'],
-  ['careers', 'Careers'],
   ['contact', 'Contact'],
 ]
 

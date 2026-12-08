@@ -267,3 +267,24 @@ table.data tbody tr:hover .sticky { background: #f7fafc; }
   .login-form { place-items: start stretch; padding: 8px 24px 36px; }
   .login-form form { width: 100%; }
 }
+
+/* Deployment stages & RBAC permissions UI */
+.stats.five { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 1100px) { .stats.five { grid-template-columns: 1fr 1fr; } }
+
+.badge.test { background: #e6f0fb; color: #124880; }
+.badge.pending_prod { background: #f3eafd; color: #5b21b6; }
+.btn.tiny.primary { background: var(--navy); color: white; border-color: var(--navy); }
+
+.row-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+.muted.tight { margin: 4px 0 0; font-size: 13px; }
+
+.nav-admin { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+
+.perm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.perm-tag { display: inline-flex; padding: 2px 8px; border-radius: 6px; background: #eef3f8; color: var(--navy); font-size: 12px; font-weight: 500; }
+.perm-set { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0; }
+.perm-set legend { font-size: 13px; font-weight: 600; color: var(--ink); padding: 0 6px; }
+.perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.perm-check { display: flex; flex-direction: row !important; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.perm-check input { width: auto; }

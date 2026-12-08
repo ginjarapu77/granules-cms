@@ -1,8 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
+import { useAuth } from '../auth'
 import { KIND_LABEL, destinations, formatBytes, formatDate, placement } from '../format'
 import { Drawer, Modal } from '../ui'
+
+const STATUS_LABEL = {
+  draft: 'Draft',
+  test: 'Test',
+  pending_prod: 'Pending PROD',
+  published: 'PROD Live',
+}
 
 const emptyForm = {
   title: '',
@@ -10,12 +18,14 @@ const emptyForm = {
   folderPrefix: '',
   year: '',
   publicationDate: '',
-  status: 'published',
+  status: 'draft',
   file: null,
 }
 
 export default function Library() {
   const { tree, reloadNav } = useOutletContext()
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'admin'
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const prefix = params.get('prefix') || ''
@@ -37,6 +47,25 @@ export default function Library() {
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [syncing, setSyncing] = useState(false)
+  const [actionBusy, setActionBusy] = useState('')
+
+  async function runDeployAction(id, endpoint, message, body = {}) {
+    setActionBusy(`${endpoint}-${id}`)
+    setError('')
+    try {
+      await api(`/api/content/${id}/${endpoint}`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+      setNotice(message)
+      await reloadNav()
+      update({ page: page > 1 ? page : '' })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setActionBusy('')
+    }
+  }
 
   function update(patch) {
     setParams((current) => {
@@ -222,7 +251,9 @@ export default function Library() {
         </select>
         <select value={status} onChange={(event) => update({ status: event.target.value, page: '' })} aria-label="Status">
           <option value="">Any status</option>
-          <option value="published">Published</option>
+          <option value="published">PROD Live</option>
+          <option value="pending_prod">Pending PROD</option>
+          <option value="test">Test</option>
           <option value="draft">Draft</option>
         </select>
         <select value={type} onChange={(event) => update({ type: event.target.value, page: '' })} aria-label="Content type">
@@ -271,9 +302,49 @@ export default function Library() {
                       {item.year && <div className="cell-sub">{item.year}</div>}
                     </td>
                     <td>{formatDate(item.updatedAt)}</td>
-                    <td><span className={`badge ${item.status}`}>{item.status}</span></td>
+                    <td><span className={`badge ${item.status}`}>{STATUS_LABEL[item.status] || item.status}</span></td>
                     <td className="sticky">
                       <div className="row-actions tight">
+                        {item.status === 'draft' && (
+                          <button
+                            type="button"
+                            className="btn tiny"
+                            disabled={actionBusy === `deploy-test-${item.id}`}
+                            onClick={() => runDeployAction(item.id, 'deploy-test', 'Deployed to Test.')}
+                          >
+                            Deploy Test
+                          </button>
+                        )}
+                        {item.status === 'test' && (
+                          <button
+                            type="button"
+                            className="btn tiny"
+                            disabled={actionBusy === `request-prod-${item.id}`}
+                            onClick={() => runDeployAction(item.id, 'request-prod', 'Requested Admin PROD approval.')}
+                          >
+                            Request PROD
+                          </button>
+                        )}
+                        {isAdmin && item.status !== 'published' && (
+                          <button
+                            type="button"
+                            className="btn tiny primary"
+                            disabled={actionBusy === `deploy-prod-${item.id}`}
+                            onClick={() => runDeployAction(item.id, 'deploy-prod', 'Deployed to PROD (granulesindia.com).')}
+                          >
+                            Deploy PROD
+                          </button>
+                        )}
+                        {isAdmin && item.status === 'pending_prod' && (
+                          <button
+                            type="button"
+                            className="btn tiny danger"
+                            disabled={actionBusy === `reject-prod-${item.id}`}
+                            onClick={() => runDeployAction(item.id, 'reject-prod', 'Returned to Test.')}
+                          >
+                            Reject
+                          </button>
+                        )}
                         <button type="button" className="btn tiny" onClick={() => openPreview(item)}>Preview</button>
                         <button type="button" className="btn tiny" onClick={() => setEditor({ mode: 'edit', form: { ...item, file: null } })}>Edit</button>
                         <button type="button" className="btn tiny danger" onClick={() => setPendingDelete(item)}>Delete</button>
@@ -301,6 +372,7 @@ export default function Library() {
           initial={editor.form}
           folders={folders}
           years={data?.facets.years || []}
+          isAdmin={isAdmin}
           onClose={closeEditor}
           onSaved={(message) => {
             closeEditor()
@@ -313,7 +385,7 @@ export default function Library() {
       {preview && (
         <Modal title={preview.title} onClose={closePreview} wide>
           <div className="preview-meta">
-            <span className={`badge ${preview.status}`}>{preview.status}</span>
+            <span className={`badge ${preview.status}`}>{STATUS_LABEL[preview.status] || preview.status}</span>
             <span>{preview.filename}</span>
             <span>{formatBytes(preview.size)}</span>
             <span>{formatDate(preview.publicationDate)}</span>
@@ -363,7 +435,7 @@ export default function Library() {
   )
 }
 
-function DocumentForm({ mode, initial, folders, years, onClose, onSaved }) {
+function DocumentForm({ mode, initial, folders, years, isAdmin, onClose, onSaved }) {
   const [form, setForm] = useState(initial)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -430,9 +502,13 @@ function DocumentForm({ mode, initial, folders, years, onClose, onSaved }) {
           </label>
         </div>
         <fieldset className="status-set">
-          <legend>Status</legend>
-          <label><input type="radio" name="status" checked={form.status === 'published'} onChange={() => set('status', 'published')} /> Published</label>
+          <legend>Stage / Status</legend>
           <label><input type="radio" name="status" checked={form.status === 'draft'} onChange={() => set('status', 'draft')} /> Draft</label>
+          <label><input type="radio" name="status" checked={form.status === 'test'} onChange={() => set('status', 'test')} /> Deploy to Test</label>
+          <label><input type="radio" name="status" checked={form.status === 'pending_prod'} onChange={() => set('status', 'pending_prod')} /> Request PROD</label>
+          {isAdmin && (
+            <label><input type="radio" name="status" checked={form.status === 'published'} onChange={() => set('status', 'published')} /> PROD Live</label>
+          )}
         </fieldset>
         <label className="drop">
           <input
